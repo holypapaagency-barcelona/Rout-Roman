@@ -16,15 +16,17 @@ Cloudflare Worker: приймає від застосунку розклад н�
 Стан у KV `STATE`: `subs`, `schedule`, `sent`, `timer`. Файли: `src/core.ts` (чиста логіка, тести в `../src/lib/push.test.ts`), `src/index.ts` (HTTP + cron).
 
 ## Розгортання / оновлення
+Покроково з поясненнями — у кореневому README (крок 5). Коротко:
 ```bash
 npm install
 npx wrangler login
-npx wrangler kv namespace create STATE     # id → wrangler.toml
-npm run vapid                              # нова пара ключів (лише якщо міняєте)
+npx wrangler kv namespace create STATE     # id → wrangler.toml (REPLACE_WITH_KV_ID)
+# у wrangler.toml: ALLOWED_ORIGINS (ваш https://<акаунт>.github.io) і VAPID_SUBJECT (mailto:ваша@пошта)
+npx wrangler deploy                        # спершу деплой, потім секрети
+npm run vapid                              # пара ключів VAPID
 npx wrangler secret put VAPID_PUBLIC
 npx wrangler secret put VAPID_PRIVATE
-npx wrangler secret put ALLOWED_EMAIL_SHA256   # npm run lock -- you@gmail.com у корені
-npx wrangler deploy
+npx wrangler secret put ALLOWED_EMAIL_SHA256   # хеш пошти: npm run lock -- you@gmail.com у корені (значення після «=»)
 ```
 Зміна VAPID-ключів знецінює всі підписки: на кожному пристрої треба вимкнути й знову увімкнути push. Секрети (`VAPID_PRIVATE`) не комітяться.
 
